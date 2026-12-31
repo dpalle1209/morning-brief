@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Morning Brief</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0C1E45">
+  <meta name="apple-mobile-web-app-title" content="Morning Brief">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <style>
+    html, body { margin: 0; height: 100%; background: #0C1E45; }
+    iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; }
+    iframe.on { opacity: 1; background: #F5F8FD; }
+    .load { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; font: 16px/1.5 -apple-system, "Segoe UI", Roboto, sans-serif; color: #fff; }
+    .load img { width: 120px; height: 120px; display: block; margin: 0 auto 16px; }
+    .load a { color: #fff; display: inline-block; padding: 10px; }
+  </style>
+</head>
+<body>
+  <div class="load" id="load"><div><img src="icon-192.png" alt=""><span role="status">Opening Morning Brief…</span><br><a id="direct" href="#">Open it directly</a></div></div>
+  <script>
+    /* The app itself opens only for its owner's Google account. This page holds no data. */
+    var APP = 'https://script.google.com/macros/s/AKfycbwlPvx9AKuYPVRV6V70mu1yDYZC5IY9loXC96mAIaqXQ3Ii_pKc4bO21sBzhTsFouqXEA/exec';
+    var direct = document.getElementById('direct'), load = document.getElementById('load'), KEY = 'mb-direct', timer;
+    direct.href = APP;
+    function get() { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } }
+    function set(v) { try { if (v) localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); } catch (e) { } }
+    /* iPhone, iPad and Safari block Google sign-in inside another page, so go straight to the app there */
+    var ua = navigator.userAgent, apple = /iPhone|iPad|iPod/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 || /^((?!chrome|chromium|android|crios|edg).)*safari/i.test(ua);
+    if (location.search === '?try') set(0);
+    if (apple || Date.now() - get() < 7 * 864e5) location.replace(APP);
+    else {
+      var f = document.createElement('iframe'); f.title = 'Morning Brief'; f.allow = 'geolocation; clipboard-write'; f.src = APP;
+      addEventListener('message', function (e) {
+        if (e.data !== 'morning-brief-ready' || !/^https:\/\/[\w-]+\.googleusercontent\.com$/.test(e.origin)) return;
+        clearTimeout(timer); f.className = 'on'; load.hidden = true; load.style.display = 'none';
+      });
+      document.body.append(f);
+      /* If the app has not answered, the browser blocked it. Open it directly, and remember that for a week. */
+      timer = setTimeout(function () { set(Date.now()); location.replace(APP); }, 15000);
+    }
+  </script>
+  <noscript><style>.load { display: none; }</style><p style="color:#fff;padding:24px">Please turn on JavaScript.</p></noscript>
+</body>
+</html>
