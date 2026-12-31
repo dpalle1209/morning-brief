@@ -9,17 +9,22 @@
   <meta name="theme-color" content="#0C1E45">
   <meta name="apple-mobile-web-app-title" content="Morning Brief">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="favicon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
   <style>
     html, body { margin: 0; height: 100%; background: #0C1E45; }
     iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; }
     iframe.on { opacity: 1; background: #F5F8FD; }
     .load { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; font: 16px/1.5 -apple-system, "Segoe UI", Roboto, sans-serif; color: #fff; }
     .load img { width: 120px; height: 120px; display: block; margin: 0 auto 16px; }
+    .phone { max-width: 340px; padding: 20px; } .phone h1 { font-size: 24px; margin: 0 0 16px; } .phone ol { text-align: start; margin: 0 0 20px; padding-inline-start: 22px; } .phone li { margin: 8px 0; }
+    .load .go { display: block; background: #FFB52E; color: #0C1E45; font-weight: 700; font-size: 18px; text-decoration: none; border-radius: 12px; padding: 14px; }
+    [hidden] { display: none !important; }
     .load a { color: #fff; display: inline-block; padding: 10px; }
   </style>
 </head>
 <body>
+  <div class="load" id="phone" hidden><div class="phone"><img src="icon-192.png" alt=""><h1>Morning Brief</h1><p>To put it on your home screen:</p><ol><li>Tap the <b>Share</b> button, the square with an arrow.</li><li>Tap <b>Add to Home Screen</b>.</li><li>If you see <b>Open as Web App</b>, turn it off.</li><li>Tap <b>Add</b>.</li></ol><a class="go" id="go" href="#">Open the app</a></div></div>
   <div class="load" id="load"><div><img src="icon-192.png" alt=""><span role="status">Opening Morning Brief…</span><br><a id="direct" href="#">Open it directly</a></div></div>
   <script>
     /* The app itself opens only for its owner's Google account. This page holds no data. */
@@ -31,7 +36,14 @@
     /* iPhone, iPad and Safari block Google sign-in inside another page, so go straight to the app there */
     var ua = navigator.userAgent, apple = /iPhone|iPad|iPod/.test(ua) || /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 || /^((?!chrome|chromium|android|crios|edg).)*safari/i.test(ua);
     if (location.search === '?try') set(0);
-    if (apple || Date.now() - get() < 7 * 864e5) location.replace(APP);
+    /* On an iPhone, wait the first time so the page can be saved with its icon. After that, go straight to the app. */
+    var PHONE = 'mb-phone', seen = false; try { seen = localStorage.getItem(PHONE) === '1'; } catch (e) { }
+    if (location.search === '?setup') seen = false;
+    if (apple && !seen && !navigator.standalone) {
+      load.hidden = true; document.getElementById('phone').hidden = false;
+      if (location.search) history.replaceState(null, '', location.pathname);
+      var go = document.getElementById('go'); go.href = APP; go.onclick = function () { try { localStorage.setItem(PHONE, '1'); } catch (e) { } };
+    } else if (apple || Date.now() - get() < 7 * 864e5) location.replace(APP);
     else {
       var f = document.createElement('iframe'); f.title = 'Morning Brief'; f.allow = 'geolocation; clipboard-write'; f.src = APP;
       addEventListener('message', function (e) {
